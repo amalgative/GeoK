@@ -1,0 +1,40 @@
+{
+  "name": "@amalgative/geometry-kernel",
+  "private": true,
+  "version": "0.0.2",
+  "type": "module",
+  "description": "NURBS curves and surfaces, area booleans, analytic fillets and chamfers, meshing and STEP import, in pure TypeScript with no runtime dependencies.",
+  "main": "src/index.ts",
+  "license": "Apache-2.0",
+  "repository": "git+https://github.com/amalgative/GeoK.git",
+  "files": [
+    "src",
+    "i18n",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "tsc --noEmit && vitest run",
+    "test:watch": "vitest",
+    "oracle:generate": "node --import tsx tools/oracle/generate.mjs",
+    "oracle:check": "node --import tsx tools/oracle/generate.mjs --check",
+    "oracle:surfaces": "node --import tsx tools/oracle/generateSurfaces.mjs",
+    "oracle:surfaces:check": "node --import tsx tools/oracle/generateSurfaces.mjs --check",
+    "bench:draft": "node --import tsx tools/bench/draft-engine.mjs",
+    "mutate": "node tools/mutate.mjs",
+    "size": "esbuild src/index.ts --bundle --minify --format=esm --outfile=/dev/stdout | gzip -9 -c | wc -c",
+    "sweep:tolerance": "node --import tsx tools/step/sweep-tolerance.mjs",
+    "gate": "node tools/gate.mjs",
+    "gate:prove": "node tools/gate.mjs --prove",
+    "gate:container": "node tools/gate-container.mjs",
+    "check:assertions": "node tools/check-assertions.mjs",
+    "fixture:units": "node --import tsx tools/step/make-unit-fixture.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.1",
+    "tsx": "^4.23.12",
+    "typescript": "~5.8.3",
+    "vitest": "4.1.10"
+  }
+}

@@ -1,0 +1,85 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('A cone that reaches its apex: base circle radius 10 at z=0, apex at z=-20, capped by a disc. The apex is a whole u line collapsed to one point, and it arrives on the TRIMMED path because meshWholeDomain refuses cones as unbounded. Written to find out what that path does there, not to protect a known answer.'),'2;1');
+FILE_NAME('cone-apex','2026-09-06T00:00:00',('geometry-kernel'),(
+    'geometry-kernel'),'hand-written','hand-written','');
+FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
+ENDSEC;
+DATA;
+#1 = APPLICATION_PROTOCOL_DEFINITION('international standard',
+  'automotive_design',2000,#2);
+#2 = APPLICATION_CONTEXT(
+  'core data for automotive mechanical design processes');
+#3 = SHAPE_DEFINITION_REPRESENTATION(#4,#10);
+#4 = PRODUCT_DEFINITION_SHAPE('','',#5);
+#5 = PRODUCT_DEFINITION('design','',#6,#9);
+#6 = PRODUCT_DEFINITION_FORMATION('','',#7);
+#7 = PRODUCT('cone-apex','cone-apex','',(#8));
+#8 = PRODUCT_CONTEXT('',#2,'mechanical');
+#9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
+#10 = SHAPE_REPRESENTATION('',(#11),#23);
+#11 = AXIS2_PLACEMENT_3D('',#12,#13,#14);
+#12 = CARTESIAN_POINT('',(0.,0.,0.));
+#13 = DIRECTION('',(0.,0.,1.));
+#14 = DIRECTION('',(1.,0.,-0.));
+#23 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3)
+GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#27)) GLOBAL_UNIT_ASSIGNED_CONTEXT(
+(#24,#25,#26)) REPRESENTATION_CONTEXT('Context #1',
+  '3D Context with UNIT and UNCERTAINTY') );
+#24 = ( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) );
+#25 = ( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );
+#26 = ( NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT() );
+#27 = UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),#24,
+  'distance_accuracy_value','confusion accuracy');
+#28 = PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#7));
+#29 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#30),#23);
+#30 = MANIFOLD_SOLID_BREP('',#31);
+#31 = CLOSED_SHELL('',(#32,#60));
+#32 = ADVANCED_FACE('',(#33,#40),#44,.T.);
+#33 = FACE_OUTER_BOUND('',#34,.T.);
+#34 = EDGE_LOOP('',(#35));
+#35 = ORIENTED_EDGE('',*,*,#36,.T.);
+#36 = EDGE_CURVE('',#37,#37,#39,.T.);
+#37 = VERTEX_POINT('',#38);
+#38 = CARTESIAN_POINT('',(10.,0.,0.));
+#39 = SURFACE_CURVE('',#49,(#70,#80),.PCURVE_S1.);
+#49 = CIRCLE('',#50,10.);
+#40 = FACE_BOUND('',#41,.T.);
+#41 = VERTEX_LOOP('',#42);
+#42 = VERTEX_POINT('',#43);
+#43 = CARTESIAN_POINT('',(0.,0.,-20.));
+#44 = CONICAL_SURFACE('',#45,10.,0.463647609001);
+#45 = AXIS2_PLACEMENT_3D('',#46,#47,#48);
+#46 = CARTESIAN_POINT('',(0.,0.,0.));
+#47 = DIRECTION('',(0.,0.,1.));
+#48 = DIRECTION('',(1.,0.,-0.));
+#70 = PCURVE('',#44,#71);
+#71 = DEFINITIONAL_REPRESENTATION('',(#72),#75);
+#72 = LINE('',#73,#74);
+#73 = CARTESIAN_POINT('',(0.,0.));
+#74 = VECTOR('',#79,1.);
+#79 = DIRECTION('',(1.,0.));
+#75 = ( GEOMETRIC_REPRESENTATION_CONTEXT(2)
+PARAMETRIC_REPRESENTATION_CONTEXT() REPRESENTATION_CONTEXT('2D SPACE',''
+  ) );
+#80 = PCURVE('',#64,#81);
+#81 = DEFINITIONAL_REPRESENTATION('',(#82),#75);
+#82 = CIRCLE('',#83,10.);
+#83 = AXIS2_PLACEMENT_2D('',#84,#85);
+#84 = CARTESIAN_POINT('',(0.,0.));
+#85 = DIRECTION('',(1.,0.));
+#50 = AXIS2_PLACEMENT_3D('',#51,#52,#53);
+#51 = CARTESIAN_POINT('',(0.,0.,0.));
+#52 = DIRECTION('',(0.,0.,1.));
+#53 = DIRECTION('',(1.,0.,-0.));
+#60 = ADVANCED_FACE('',(#61),#64,.F.);
+#61 = FACE_OUTER_BOUND('',#62,.T.);
+#62 = EDGE_LOOP('',(#63));
+#63 = ORIENTED_EDGE('',*,*,#36,.T.);
+#64 = PLANE('',#65);
+#65 = AXIS2_PLACEMENT_3D('',#66,#67,#68);
+#66 = CARTESIAN_POINT('',(0.,0.,0.));
+#67 = DIRECTION('',(0.,0.,1.));
+#68 = DIRECTION('',(1.,0.,-0.));
+ENDSEC;
+END-ISO-10303-21;

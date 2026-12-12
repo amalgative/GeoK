@@ -1,0 +1,71 @@
+# The kernel's gate: tsc, the whole suite, and what npm would pack.
+#
+# ⚠ A runner has no Draft beside it, and that is correct — this package must be
+# testable alone. Tests that need a checkout of Draft are real skips (an early
+# `return` would count as PASSED), and the skip count is printed below and
+# asserted, because a number that moves silently is how coverage leaves without
+# anyone deciding.
+#
+# `workflow_dispatch` only: it runs when started by hand, or locally in a
+# container with
+#
+#     npm run gate:container      (act, this file, in a container)
+name: gate
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gate:
+    name: tsc, tests, packaging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: tsc --noEmit
+        run: npx tsc --noEmit
+
+      - name: vitest
+        run: npx vitest run --reporter=json --outputFile=vitest.json
+
+      - name: the suite assembled, and skipped only what it should
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("vitest.json", "utf8"));
+            const { numTotalTests: total, numPassedTests: passed,
+                    numFailedTests: failed, numPendingTests: skipped } = r;
+            console.log(`total ${total}  passed ${passed}  failed ${failed}  skipped ${skipped}`);
+            // A suite that ran almost nothing and passed is not a pass — the
+            // collapse signal from tools/mutate.mjs, applied here.
+            if (total < 400) throw new Error(`only ${total} tests assembled`);
+            // ⚠ If this number MOVES, decide why before changing it. Rising
+            // means coverage left quietly; falling may mean a skip became an
+            // early return again, which reads as passed.
+            //
+            // ⚠⚠ NO APOSTROPHES AND NO DOUBLE QUOTES IN THIS BLOCK. The whole
+            // script is a node -e inside a single-quoted shell string, so one
+            // apostrophe closes it and the step dies with no assertion message.
+            if (skipped !== 35) throw new Error(`expected 35 skipped without Draft, got ${skipped}`);
+            if (failed) throw new Error(`${failed} failed`);
+          '
+
+      - name: npm pack ships no oracle, and ships the licence
+        run: |
+          node -e '
+            const { execFileSync } = require("child_process");
+            const out = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json"], { encoding: "utf8" }));
+            const files = out[0].files.map((f) => f.path);
+            // The oracle is a test dependency and must never ship.
+            const leaked = files.filter((f) => /^(test|tools)\//.test(f) || /oracle|geomdl/i.test(f));
+            if (leaked.length) throw new Error(`would ship ${leaked.length}: ${leaked.slice(0, 6)}`);
+            for (const f of ["LICENSE", "NOTICE"]) if (!files.includes(f)) throw new Error(`${f} would not ship`);
+            console.log(`${files.length} files, ${(out[0].unpackedSize / 1024).toFixed(1)} KB, no oracle`);
+          '

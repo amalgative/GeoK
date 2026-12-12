@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# ⚠⚠ `git push` is the LAST checkpoint a change passes through before it is
+# public. This hook gates it locally. Install it with
+#
+#     git config core.hooksPath tools/git-hooks
+#
+# It runs `npm run gate`: a clean clone of HEAD, npm ci, tsc, vitest, and the
+# packaging check. It deliberately does NOT run the container gate, because a
+# hook slow enough to resent is a hook that gets `--no-verify`'d, and then it is
+# decoration.
+#
+# Bypass with `git push --no-verify` when you mean to. ⚠ Meaning to is fine;
+# forgetting the gate exists is what this prevents.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+echo "pre-push: gating HEAD from a clean checkout (npm run gate)…"
+if ! npm run gate --silent; then
+  echo ""
+  echo "⚠ pre-push: the gate is RED. Nothing pushed."
+  echo "  Re-run with details:  npm run gate"
+  echo "  Push anyway:          git push --no-verify"
+  exit 1
+fi
+
+# ── ⚠ Is the newest release tag still a fair thing to pin? ───────────────────
+#
+# Draft pins this repository by TAG, and on 2026-09-04 `spike-15` was nine
+# commits behind master and contained none of that day's seven fixes. Their
+# session pinned a raw SHA instead and said why: *a tag that looks current and
+# is nine commits stale is a trap for whoever pins next.*
+#
+# ⚠ A stale tag is not an error — tags are cut deliberately and master moves on.
+# What is dangerous is nobody NOTICING, because the consumer cannot tell from
+# the outside: `spike-15` reads exactly as current as `spike-16` does. So this
+# warns and never blocks. Blocking would make cutting a tag a precondition for
+# pushing a work-in-progress commit, which is the opposite of the point.
+#
+# ⚠⚠ It counts commits that touch `src/`, not commits. The first version warned
+# at five of any kind, and Draft's session showed within the hour why that is
+# the wrong measure: `spike-16` was ONE commit behind master, and one commit of
+# drift is exactly the case where a consumer cannot tell whether what they are
+# missing is source or prose. They diffed the range rather than trusting the
+# count — it was docs-only and the tag was fine.
+#
+# So the count that matters is source drift, and one is enough to warn about.
+# A docs commit after a tag is not a reason to cut another; a source commit is.
+LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+if [ -n "$LATEST_TAG" ]; then
+  SRC_BEHIND=$(git rev-list --count "$LATEST_TAG"..HEAD -- src/ 2>/dev/null || echo 0)
+  if [ "$SRC_BEHIND" -ge 1 ]; then
+    ALL_BEHIND=$(git rev-list --count "$LATEST_TAG"..HEAD 2>/dev/null || echo 0)
+    echo ""
+    echo "  ⚠ $LATEST_TAG is $SRC_BEHIND SOURCE commits behind HEAD ($ALL_BEHIND in all)."
+    echo "    ⚠ This hook CANNOT SEE WHO PINS WHAT. It used to say \"and Draft pins"
+    echo "    by tag\" as though that were established; Draft pins a SHA, and that"
+    echo "    line was relayed to them as a fault on their side. State the risk,"
+    echo "    not a claim about someone else's setup:"
+    echo "    ANYONE pinning $LATEST_TAG today gets none of these commits and cannot"
+    echo "    tell from the outside that src/ moved. If that is anyone, cut a tag:"
+    echo "      git tag -a spike-N -m '…' && git push origin spike-N"
+    echo "    Files changed in src/ since $LATEST_TAG:"
+    git diff --name-only "$LATEST_TAG"..HEAD -- src/ | sed 's/^/      /'
+  fi
+fi

@@ -1,0 +1,160 @@
+{
+  "fixtures": [
+    {
+      "file": "a.step",
+      "name": "box",
+      "why": "Six planar faces bounded by lines. The whole of what a plate or a bracket is, and the case an importer has to be exactly right about before anything harder matters.",
+      "bytes": 15259,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "a-inch.step",
+      "name": "box, in inches",
+      "why": "a.step with its LENGTH_UNIT changed to a CONVERSION_BASED_UNIT of 25.4 mm and NOTHING else. Written by hand on 2026-09-06, not by the writer above, because the unit property had no in-repo fixture at all: it was tested only against a machine-local directory by a test that skipped when that directory was absent. Its twin isolates the unit exactly — same geometry, 30 mm becomes 762 mm, and the file's stated uncertainty 1e-7 becomes 2.54e-6 mm.",
+      "bytes": 15455,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "b.step",
+      "name": "cylinder",
+      "why": "A cylindrical surface bounded by two circles, plus two planar caps. Introduces a periodic surface and a closed edge — the seam is where a naive loop walker goes wrong.",
+      "bytes": 5499,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 3
+    },
+    {
+      "file": "c.step",
+      "name": "filleted-box",
+      "why": "⚠ A box with every edge filleted: cylindrical edge blends and spherical corners, so the face list mixes planes, cylinders and spheres in one solid.",
+      "bytes": 63364,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 26
+    },
+    {
+      "file": "d.step",
+      "name": "sphere-cone",
+      "why": "A spherical and a conical surface in one file — the two analytic surfaces a box and a cylinder do not exercise, and both are ones a tessellator has a closed form for.",
+      "bytes": 9156,
+      "solids": 2,
+      "openShells": 0,
+      "faces": 4
+    },
+    {
+      "file": "e.step",
+      "name": "bspline-surface",
+      "why": "A lofted B-spline surface — the case that cannot be tessellated from a closed form and must either be evaluated or refused. Also carries B_SPLINE_CURVE_WITH_KNOTS edges, which are the part that always survives exactly.",
+      "bytes": 18751,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "g.step",
+      "name": "plate-with-holes",
+      "why": "A face with HOLES in it — the commonest shape in mechanical drafting and the only one that exercises hole bridging. Every other fixture has faces with a single outer boundary, so a triangulator that ignored inner loops entirely would pass all of them.",
+      "bytes": 26079,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 9
+    },
+    {
+      "file": "i.step",
+      "name": "rational-curves",
+      "why": "⚠⚠ A cylinder converted to NURBS, so its circular edges arrive as RATIONAL B-splines — the complex instance where `RATIONAL_B_SPLINE_CURVE` carries the weights beside `B_SPLINE_CURVE_WITH_KNOTS` carrying everything else, in one `#id`. `geometry.ts` has warned about exactly this since it was written: a reader that dispatches on one entity name reads the control points and misses the weights, and is then right wherever the weights happen to be equal and wrong on precisely the arcs a CAD system stored exactly. ⚠ Every other fixture's splines are NON-rational — all weights 1 — so dropping the weights entirely changed nothing and no test noticed. The comment described the bug and the fixture set could not express it.",
+      "bytes": 10238,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 3
+    },
+    {
+      "file": "h.step",
+      "name": "swept-surfaces",
+      "why": "⚠ Two things no other fixture has. A profile with a SPLINE side revolved about an axis, which is what produces a `SURFACE_OF_REVOLUTION` — revolving straight segments gives cones and planes, which is what a first attempt at this fixture produced and what said so. And a spline edge extruded along a vector, giving a `SURFACE_OF_LINEAR_EXTRUSION` on an OPEN SHELL rather than a solid. Both surface types are ordinary in files from commercial modellers, where a great deal of geometry is swept rather than primitive; an open shell is what a sheet body or an imported surface arrives as.",
+      "bytes": 16354,
+      "solids": 1,
+      "openShells": 1,
+      "faces": 5
+    },
+    {
+      "file": "f.step",
+      "name": "assembly",
+      "why": "Several solids in one file with distinct placements — what a supplier actually sends. 'A real supplier assembly imports as meshes' — and the plural is the point: an importer that handles one solid and silently drops the rest passes every single-body test.",
+      "bytes": 55464,
+      "solids": 6,
+      "openShells": 0,
+      "faces": 24
+    },
+    {
+      "file": "l.step",
+      "name": "box-far-from-origin",
+      "why": "⚠⚠ A box at 1e6, which is where a survey grid puts every coordinate as a matter of course. This axis returned ZERO AREA from loopArea, imported a STEP solid with NO MESH and ok:true, and made a filleted extrusion 12% wrong in silence — and no fixture here had ever been more than 60 units from the origin.",
+      "bytes": 15681,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "m.step",
+      "name": "box-tiny",
+      "why": "⚠ A 0.02-unit box. Small enough that the representation floor and the tessellation tolerance are within a few decades of each other, which is the band where `areaBoolean` returned six areas enclosing nothing.",
+      "bytes": 15391,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "n.step",
+      "name": "cylinder-rotated",
+      "why": "⚠⚠ A cylinder on an arbitrary axis, not aligned to X, Y or Z. ORIENTATION is the axis that made a filleted square mesh at seven rotations and refuse at seven — nothing in the fixture set had ever been TURNED, because a fixture is drawn axis-aligned for the same reason it is drawn near the origin: it is easier to reason about.",
+      "bytes": 6042,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 3
+    },
+    {
+      "file": "o.step",
+      "name": "box-large",
+      "why": "⚠ A 20,000-unit box — a building, not a bracket. The opposite end of the scale axis from `box-tiny`, and the pair is the point: either alone is another fixture, the two together are a decade sweep the set did not have.",
+      "bytes": 15391,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "k.step",
+      "name": "centimetre-units",
+      "why": "⚠ HAND-AUTHORED prefix, for the same reason as `inch-units`: nine of ten fixtures are MILLI, and mapping CENTI or KILO to a wrong factor broke no test while breaking MILLI broke twelve. One prefix exercised is not the prefix path exercised. The box reads as 10³ times the millimetre box.",
+      "bytes": 15259,
+      "handAuthored": true,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "j.step",
+      "name": "inch-units",
+      "why": "⚠⚠ HAND-AUTHORED unit block — the fixture writer could not emit inches. The box reads as 25.4³ times the millimetre original. Every other fixture is MILLI METRE, so the CONVERSION_BASED_UNIT path had never been exercised by any file — and a file read as millimetres when it is inches is out by 25.4 with nothing downstream to disagree.",
+      "bytes": 15455,
+      "handAuthored": true,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 6
+    },
+    {
+      "file": "torus.step",
+      "name": "torus",
+      "why": "A whole TOROIDAL_SURFACE, untrimmed, bounded by a degenerate vertex loop. Hand-written: TOROIDAL_SURFACE was the only surface kind the importer claims to read that no fixture reached, and the branch it exercises imported 114 edges used once while reporting closed:true. Its v direction closes on itself, which no other fixture's does.",
+      "bytes": 2127,
+      "solids": 1,
+      "openShells": 0,
+      "faces": 1,
+      "untrimmed": true
+    }
+  ]
+}
